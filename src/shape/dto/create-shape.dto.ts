@@ -1,0 +1,22 @@
+import { IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { CreateTitleDescriptionDto } from '../../prisma/dto/common.dto';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class CreateShapeDto extends CreateTitleDescriptionDto {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @IsMongoId()
+  @ApiProperty({ description: 'Id of uploaded image.' })
+  image?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  seo_title: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ description: 'Slug for the brand', required: false })
+  slug?: string;
+}

@@ -1,0 +1,380 @@
+const { PrismaClient } = require('@prisma/client');
+const bcrypt = require('bcrypt');
+
+const prisma = new PrismaClient();
+
+async function seedComprehensive() {
+  try {
+    console.log('🌱 Seeding comprehensive data...');
+    
+    // Create admin user
+    const adminUser = await prisma.user.upsert({
+      where: { email: 'admin@akkukachasma.com' },
+      update: {},
+      create: {
+        email: 'admin@akkukachasma.com',
+        name: 'Admin',
+        type: 'admin',
+        phone_number: '9999999999',
+        agree_t_and_c: true,
+      }
+    });
+
+    // Create admin credentials
+    await prisma.credential.upsert({
+      where: { user_id: adminUser.id },
+      update: {},
+      create: {
+        password: await bcrypt.hash('Admin@123', 10),
+        user_id: adminUser.id,
+      }
+    });
+
+    // Create demo customer
+    const demoCustomer = await prisma.user.upsert({
+      where: { email: 'demo@akkukachasma.com' },
+      update: {},
+      create: {
+        email: 'demo@akkukachasma.com',
+        name: 'Demo Customer',
+        type: 'customer',
+        phone_number: '9876543210',
+        agree_t_and_c: true,
+      }
+    });
+
+    // Create demo customer credentials
+    await prisma.credential.upsert({
+      where: { user_id: demoCustomer.id },
+      update: {},
+      create: {
+        password: await bcrypt.hash('Demo@123', 10),
+        user_id: demoCustomer.id,
+      }
+    });
+
+    // Create categories
+    const categories = [
+      { title: 'Eye Glasses', slug: 'eye-glasses' },
+      { title: 'Sun Glasses', slug: 'sun-glasses' },
+      { title: 'Computer Glasses', slug: 'computer-glasses' },
+      { title: 'Kids Glasses', slug: 'kids-glasses' },
+      { title: 'Reading Glasses', slug: 'reading-glasses' },
+    ];
+
+    const createdCategories = [];
+    for (const cat of categories) {
+      const category = await prisma.category.upsert({
+        where: { slug: cat.slug },
+        update: {},
+        create: {
+          title: cat.title,
+          slug: cat.slug,
+          description: `${cat.title} for all your needs`,
+          seo_title: cat.title,
+          user_id: adminUser.id,
+        }
+      });
+      createdCategories.push(category);
+    }
+
+    // Create brands
+    const brands = [
+      'Ray-Ban', 'Oakley', 'Gucci', 'Tom Ford', 'Prada', 
+      'Versace', 'Dolce & Gabbana', 'Bvlgari', 'Cartier', 'Akku Ka Chasma'
+    ];
+
+    const createdBrands = [];
+    for (const brandName of brands) {
+      const brand = await prisma.brand.upsert({
+        where: { slug: brandName.toLowerCase().replace(/\s+/g, '-') },
+        update: {},
+        create: {
+          name: brandName,
+          slug: brandName.toLowerCase().replace(/\s+/g, '-'),
+          description: `${brandName} premium eyewear`,
+          is_active: true,
+        }
+      });
+      createdBrands.push(brand);
+    }
+
+    // Create shapes
+    const shapes = [
+      'Round', 'Square', 'Rectangle', 'Oval', 'Cat Eye',
+      'Wayfarer', 'Aviator', 'Geometric', 'Butterfly', 'Half Frame'
+    ];
+
+    const createdShapes = [];
+    for (const shapeName of shapes) {
+      const shape = await prisma.shape.upsert({
+        where: { slug: shapeName.toLowerCase().replace(/\s+/g, '-') },
+        update: {},
+        create: {
+          name: shapeName,
+          slug: shapeName.toLowerCase().replace(/\s+/g, '-'),
+          description: `${shapeName} frame style`,
+          is_active: true,
+        }
+      });
+      createdShapes.push(shape);
+    }
+
+    // Create materials
+    const materials = [
+      'Plastic', 'Metal', 'Titanium', 'Acetate', 'Carbon Fiber',
+      'Stainless Steel', 'Gold Plated', 'Silver Plated'
+    ];
+
+    const createdMaterials = [];
+    for (const materialName of materials) {
+      const material = await prisma.frameMaterial.upsert({
+        where: { slug: materialName.toLowerCase().replace(/\s+/g, '-') },
+        update: {},
+        create: {
+          name: materialName,
+          slug: materialName.toLowerCase().replace(/\s+/g, '-'),
+          description: `${materialName} frame material`,
+          is_active: true,
+        }
+      });
+      createdMaterials.push(material);
+    }
+
+    // Create colors
+    const colors = [
+      { name: 'Black', hex: '#000000' },
+      { name: 'Brown', hex: '#8B4513' },
+      { name: 'Blue', hex: '#0000FF' },
+      { name: 'Red', hex: '#FF0000' },
+      { name: 'Green', hex: '#008000' },
+      { name: 'Purple', hex: '#800080' },
+      { name: 'Pink', hex: '#FFC0CB' },
+      { name: 'Gold', hex: '#FFD700' },
+      { name: 'Silver', hex: '#C0C0C0' },
+      { name: 'Tortoise', hex: '#8B4513' },
+      { name: 'Clear', hex: '#FFFFFF' },
+      { name: 'Gradient', hex: '#FF6B6B' },
+    ];
+
+    const createdColors = [];
+    for (const colorData of colors) {
+      const color = await prisma.color.upsert({
+        where: { name: colorData.name },
+        update: {},
+        create: {
+          name: colorData.name,
+          hex_code: colorData.hex,
+          description: `${colorData.name} color option`,
+          is_active: true,
+        }
+      });
+      createdColors.push(color);
+    }
+
+    // Create power types
+    const powerTypes = [
+      'Single Vision', 'Bifocal', 'Progressive', 'Computer',
+      'Reading', 'Distance', 'Blue Light', 'Photochromic'
+    ];
+
+    const createdPowerTypes = [];
+    for (const powerTypeName of powerTypes) {
+      const powerType = await prisma.powerType.upsert({
+        where: { slug: powerTypeName.toLowerCase().replace(/\s+/g, '-') },
+        update: {},
+        create: {
+          name: powerTypeName,
+          slug: powerTypeName.toLowerCase().replace(/\s+/g, '-'),
+          description: `${powerTypeName} lens type`,
+          is_active: true,
+        }
+      });
+      createdPowerTypes.push(powerType);
+    }
+
+    // Create lens features
+    const lensFeatures = [
+      'Anti-Reflective', 'Blue Light Blocking', 'Photochromic',
+      'Polarized', 'Scratch Resistant', 'UV Protection',
+      'High Index', 'Transition'
+    ];
+
+    const createdLensFeatures = [];
+    for (const featureName of lensFeatures) {
+      const feature = await prisma.lensFeature.upsert({
+        where: { slug: featureName.toLowerCase().replace(/\s+/g, '-') },
+        update: {},
+        create: {
+          name: featureName,
+          slug: featureName.toLowerCase().replace(/\s+/g, '-'),
+          description: `${featureName} lens feature`,
+          is_active: true,
+        }
+      });
+      createdLensFeatures.push(feature);
+    }
+
+    // Create lens details
+    const lensDetails = [
+      'Polycarbonate', 'High Index 1.67', 'High Index 1.74',
+      'CR-39', 'Trivex', 'Glass'
+    ];
+
+    const createdLensDetails = [];
+    for (const detailName of lensDetails) {
+      const detail = await prisma.lensDetail.upsert({
+        where: { slug: detailName.toLowerCase().replace(/\s+/g, '-') },
+        update: {},
+        create: {
+          name: detailName,
+          slug: detailName.toLowerCase().replace(/\s+/g, '-'),
+          description: `${detailName} lens material`,
+          is_active: true,
+        }
+      });
+      createdLensDetails.push(detail);
+    }
+
+    // Create products (15 per category = 75 total)
+    console.log('Creating 75 products (15 per category)...');
+    let productCounter = 0;
+
+    for (const category of createdCategories) {
+      for (let i = 1; i <= 15; i++) {
+        const productNumber = productCounter + 1001;
+        const shape = createdShapes[Math.floor(Math.random() * createdShapes.length)];
+        const material = createdMaterials[Math.floor(Math.random() * createdMaterials.length)];
+        const brand = createdBrands[Math.floor(Math.random() * createdBrands.length)];
+        const color = createdColors[Math.floor(Math.random() * createdColors.length)];
+        const powerType = createdPowerTypes[Math.floor(Math.random() * createdPowerTypes.length)];
+
+        const basePrice = 500 + (Math.random() * 2000);
+        const listingPrice = basePrice + (Math.random() * 500);
+        const price = basePrice;
+        const discountPercent = ((listingPrice - price) / listingPrice) * 100;
+
+        const product = await prisma.product.upsert({
+          where: { slug: `${category.slug}-product-${i}` },
+          update: {},
+          create: {
+            model_name: `${category.title} Product ${i}`,
+            model_number: productNumber,
+            slug: `${category.slug}-product-${i}`,
+            description: `Premium ${category.title.toLowerCase()} - Product ${i}`,
+            seo_title: `${category.title} Product ${i} - Akku Ka Chasma`,
+            listing_price: listingPrice,
+            price: price,
+            discount_percent: discountPercent,
+            gender: 'UNISEX',
+            lens_width: 50 + Math.floor(Math.random() * 10),
+            lens_height: 35 + Math.floor(Math.random() * 10),
+            frame_width: 130 + Math.floor(Math.random() * 20),
+            frame_style: ['FULL_FRAME', 'HALF_FRAME', 'RIMLESS'][Math.floor(Math.random() * 3)],
+            frame_size: ['MEDIUM'],
+            tags: [category.slug, shape.slug, material.slug],
+            category_id: category.id,
+            shape_id: shape.id,
+            frame_material_id: material.id,
+            user_id: adminUser.id,
+            power_type_ids: [powerType.id],
+          }
+        });
+
+        await prisma.productColor.upsert({
+          where: { product_id: product.id },
+          update: {},
+          create: {
+            product_id: product.id,
+            color_ids: [color.id],
+          }
+        });
+
+        productCounter++;
+        if (productCounter % 15 === 0) {
+          console.log(`✅ Created ${productCounter} products`);
+        }
+      }
+    }
+
+    // Create demo order
+    const demoAddress = await prisma.address.upsert({
+      where: { user_id: demoCustomer.id },
+      update: {},
+      create: {
+        user_id: demoCustomer.id,
+        address: '123 Demo Street, Demo City',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        zip_code: '400001',
+        country: 'India',
+        is_default: true,
+      }
+    });
+
+    const demoOrder = await prisma.order.upsert({
+      where: { id: '68a3b6f7725408f429688e17' },
+      update: {},
+      create: {
+        id: '68a3b6f7725408f429688e17',
+        status: 'confirmed',
+        user_id: demoCustomer.id,
+        address_id: demoAddress.id,
+        confirmed_at: new Date(),
+        waybill_number: 'DLV' + Date.now() + 'DEMO1',
+        tracking_url: 'https://track.delhivery.com/track/DLV' + Date.now() + 'DEMO1',
+        delivery_partner: 'Delhivery',
+        estimated_delivery: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+      }
+    });
+
+    await prisma.orderPricing.upsert({
+      where: { order_id: demoOrder.id },
+      update: {},
+      create: {
+        order_id: demoOrder.id,
+        subtotal: 999,
+        tax: 99.9,
+        shipping: 0,
+        discount: 0,
+        total: 1098.9,
+      }
+    });
+
+    await prisma.orderPayment.upsert({
+      where: { order_id: demoOrder.id },
+      update: {},
+      create: {
+        order_id: demoOrder.id,
+        method: 'online',
+        status: 'completed',
+        amount: 1098.9,
+        transaction_id: 'TXN' + Date.now(),
+      }
+    });
+
+    console.log('\n🎉 COMPREHENSIVE SEEDING COMPLETED!');
+    console.log('\n📊 Database Summary:');
+    console.log(`✅ ${createdCategories.length} Categories`);
+    console.log(`✅ ${createdBrands.length} Brands`);
+    console.log(`✅ ${createdShapes.length} Shapes`);
+    console.log(`✅ ${createdMaterials.length} Frame Materials`);
+    console.log(`✅ ${createdColors.length} Colors`);
+    console.log(`✅ ${createdPowerTypes.length} Power Types`);
+    console.log(`✅ ${createdLensFeatures.length} Lens Features`);
+    console.log(`✅ ${createdLensDetails.length} Lens Details`);
+    console.log(`✅ ${productCounter} Products (15 per category)`);
+    console.log('✅ 2 Users (Admin + Demo Customer)');
+    console.log('✅ 1 Demo Order with Delhivery Integration');
+    
+    console.log('\n🔑 Login: admin@akkukachasma.com / Admin@123');
+    console.log('🧪 Test: http://localhost:3000/track-order (Order ID: 68a3b6f7725408f429688e17)');
+    
+  } catch (error) {
+    console.error('❌ Error:', error);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+seedComprehensive(); 

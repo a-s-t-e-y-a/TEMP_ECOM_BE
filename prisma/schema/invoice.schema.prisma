@@ -1,0 +1,97 @@
+model Invoice {
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  invoice_number  String        @unique // Auto-generated invoice number
+  order           Order         @relation(fields: [order_id], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  order_id        String        @unique @db.ObjectId
+  status          InvoiceStatus @default(draft)
+  issued_date     DateTime      @default(now())
+  due_date        DateTime?
+  notes           String?
+  terms_conditions String?
+  
+  // Invoice totals
+  subtotal        Float         @default(0.0)
+  tax_total       Float         @default(0.0)
+  discount_total  Float         @default(0.0)
+  shipping_total  Float         @default(0.0)
+  grand_total     Float         @default(0.0)
+  
+  // Invoice items with detailed breakdown
+  invoice_items   InvoiceItem[]
+  
+  // Invoice history for tracking changes
+  invoice_history InvoiceHistory[]
+}
+
+model InvoiceItem {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  invoice         Invoice   @relation(fields: [invoice_id], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  invoice_id      String    @db.ObjectId
+  
+  // Product information
+  product_name    String
+  product_sku     String?
+  product_color   Json?     // Store color information
+  power_type      Json?     // Store power type information
+  lens_feature    Json?     // Store lens feature information
+  lens_detail     Json?     // Store lens detail information
+  frame_only      Boolean   @default(false)
+  prescription    Json?     // Store prescription information
+  
+  // Pricing
+  unit_price      Float     @default(0.0)
+  quantity        Int       @default(1)
+  subtotal        Float     @default(0.0)
+  discount_amount Float     @default(0.0)
+  tax_amount      Float     @default(0.0)
+  total_amount    Float     @default(0.0)
+  
+  // Tax breakdown
+  taxes           InvoiceItemTax[]
+  
+  @@index([invoice_id])
+}
+
+model InvoiceItemTax {
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  invoice_item    InvoiceItem   @relation(fields: [invoice_item_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  invoice_item_id String        @db.ObjectId
+  
+  tax_name        String        // e.g., "GST", "CGST", "SGST"
+  tax_type        String        // e.g., "percentage", "fixed"
+  tax_rate        Float         // e.g., 18.0 for 18%
+  tax_amount      Float         // Calculated tax amount
+  tax_description String?       // Additional description
+  
+  @@index([invoice_item_id])
+}
+
+model InvoiceHistory {
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  created_at      DateTime      @default(now())
+  invoice         Invoice       @relation(fields: [invoice_id], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  invoice_id      String        @db.ObjectId
+  
+  action          String        // e.g., "created", "updated", "sent", "paid"
+  description     String?
+  changed_by      User          @relation(fields: [changed_by_id], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  changed_by_id   String        @db.ObjectId
+  
+  @@index([invoice_id])
+  @@index([changed_by_id])
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  sent
+  paid
+  overdue
+  cancelled
+} 

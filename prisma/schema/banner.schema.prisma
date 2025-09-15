@@ -1,0 +1,46 @@
+enum BannerImageAspectRatio {
+  ratio_33x9
+  ratio_21x9
+  ratio_16x9
+  ratio_7x3
+  ratio_8x3
+  ratio_5x3
+  ratio_4x3
+  ratio_13x1 // for cta actions very rare
+  ratio_1x1
+  auto
+}
+enum BannerType {
+  masonry
+  grid
+  carousel
+}
+
+model Banner {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  created_at   DateTime?  @default(now())
+  updated_at   DateTime?  @updatedAt
+  order        Int        @unique
+  type         BannerType
+  title        String?
+  banner_images BannerImage[]
+  show_on_home Boolean    @default(false)
+  is_active    Boolean    @default(true)
+  categories   Category[] @relation(fields: [category_ids], references: [id])
+  category_ids String[]   @db.ObjectId
+  shapes       Shape[]    @relation(fields: [shape_ids], references: [id])
+  shape_ids    String[]   @db.ObjectId
+}
+
+model BannerImage {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  created_at   DateTime?  @default(now())
+  updated_at   DateTime?  @updatedAt
+  image        File?
+  width        Float?
+  url          String?
+  order        Int
+  aspect_ratio BannerImageAspectRatio
+  banner       Banner @relation(fields: [banner_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  banner_id    String @db.ObjectId
+}

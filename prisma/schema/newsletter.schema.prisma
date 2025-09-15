@@ -1,0 +1,8 @@
+model Newsletter {
+  id              String   @id @default(cuid()) @map("_id")
+  whatsapp_number String   @unique
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@map("newsletters")
+} 
